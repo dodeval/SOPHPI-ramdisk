@@ -1,0 +1,1 @@
+DROPBEAR_ARGS="-s -g -r /etc/dropbear/dropbear_ed25519_host_key -r /etc/dropbear/dropbear_rsa_host_key -p 192.168.42.1:22"

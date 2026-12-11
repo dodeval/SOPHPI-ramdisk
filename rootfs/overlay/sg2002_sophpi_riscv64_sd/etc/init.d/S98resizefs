@@ -1,0 +1,39 @@
+#!/bin/sh
+
+. /etc/profile
+
+case "$1" in
+  start)
+    mkdir -p /mnt/sd
+
+    if [ -b /dev/mmcblk0p3 ]; then
+        mount -t vfat -o rw,noatime,flush /dev/mmcblk0p3 /mnt/sd
+    else
+        echo "Creating FAT32 DATA partition on free SD space..."
+        printf "n\np\n3\n\n\nt\n3\nc\nw\n" | /sbin/fdisk /dev/mmcblk0 >/dev/null 2>&1
+        sync
+
+        # В BusyBox fdisk колонка $4 — это StartLBA (82833), а $6 — Sectors
+        START_SEC=$(/sbin/fdisk -l /dev/mmcblk0 | awk '/mmcblk0p3/ {print $4}')
+        if [ -n "$START_SEC" ] && [ "$START_SEC" -gt 80000 ]; then
+            OFFSET=$((START_SEC * 512))
+            /sbin/losetup -o "$OFFSET" /dev/loop0 /dev/mmcblk0
+            /sbin/mkdosfs -n DATA /dev/loop0
+            mount -t vfat -o rw,noatime,flush /dev/loop0 /mnt/sd
+        fi
+    fi
+
+    mkdir -p /mnt/sd/photo
+    ;;
+  stop)
+    sync
+    umount /mnt/sd 2>/dev/null
+    /sbin/losetup -d /dev/loop0 2>/dev/null
+    ;;
+  *)
+    echo "Usage: $0 {start|stop}"
+    exit 1
+    ;;
+esac
+
+exit 0

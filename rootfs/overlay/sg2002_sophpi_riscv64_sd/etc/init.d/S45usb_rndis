@@ -1,0 +1,28 @@
+#!/bin/sh
+
+case "$1" in
+  start)
+    hostname -F /etc/hostname
+    /etc/uhubon.sh device >/dev/null 2>&1
+    /etc/run_usb.sh probe rndis >/dev/null 2>&1
+    /etc/run_usb.sh start >/dev/null 2>&1
+
+    ip addr add 192.168.42.1/24 dev usb0 2>/dev/null
+    ifconfig usb0 up
+    /usr/sbin/dnsmasq -C /etc/dnsmasq.conf
+    ;;
+  stop)
+    killall dnsmasq 2>/dev/null
+    ifconfig usb0 down 2>/dev/null
+    ;;
+  restart|reload)
+    "$0" stop
+    "$0" start
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0

@@ -1,0 +1,11 @@
+#!/bin/sh
+mount -n -t tmpfs tmpfs /overlay
+mkdir -p /overlay/rwdata/data /overlay/rwdata/work /overlay/robase /overlay/combined
+mount --bind / /overlay/robase
+mount -n -t overlay -o upperdir=/overlay/rwdata/data,workdir=/overlay/rwdata/work,lowerdir=/overlay/robase overlay /overlay/combined
+mkdir -p /overlay/combined/overlay/pivot /overlay/combined/dev /overlay/combined/proc /overlay/combined/sys /overlay/combined/tmp /overlay/combined/run
+mkdir -p /overlay/combined/dev/pts
+mount -n --move /dev /overlay/combined/dev
+cd /overlay/combined
+/sbin/pivot_root . overlay/pivot
+exec /usr/sbin/chroot . /sbin/init
