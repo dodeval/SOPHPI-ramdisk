@@ -12,8 +12,8 @@ until [ -e "${DEV}" ]; do
   DEV=`/root/cmdline.sh`
 done
 
-EXPECTED_BYTES="25423872"
-EXPECTED_SHA256="9a0a8436a3e923ace331a65e9e7e28bb8addc796d6fade3ff07ff4b078192ee5"
+EXPECTED_BYTES="25915392"
+EXPECTED_SHA256="f14d7b32a684b4f1f264938e8fb0fbd23cf5c2db6076a4e579fdc329cc8a8dff"
 
 echo "Verifying rootfs integrity (${EXPECTED_BYTES} bytes)..."
 set -- $(/bin/busybox head -c "${EXPECTED_BYTES}" "${DEV}" | /bin/busybox sha256sum)

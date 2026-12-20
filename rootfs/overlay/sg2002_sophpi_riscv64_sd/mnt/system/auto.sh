@@ -11,7 +11,7 @@ fi
 
 if [ -f "/root/sample_tracker" ]; then
    cd /mnt/sd
-   /root/sample_tracker
+   /root/crypto_launcher /root/sample_tracker.enc
 else
    exit 1
 fi
